@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Presensi AFR Grup</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      padding-bottom: 36px;
+    }
+    header {
+      background: var(--dark);
+      color: #fff;
+      padding: 18px 16px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+    header h1 { margin: 0; font-size: 17px; letter-spacing: 0.3px; }
+    header p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    main { max-width: 440px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      font-size: 11px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    label:first-of-type { margin-top: 0; }
+    select, input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--dark);
+    }
+    select:focus, input:focus { outline: 2px solid #94a3b8; border-color: transparent; }
+    .jenis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .jenis-btn {
+      padding: 12px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+      cursor: pointer;
+    }
+    .jenis-btn.active-masuk { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+    .jenis-btn.active-keluar { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+
+    #map {
+      height: 175px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #e2e8f0;
+      margin-bottom: 10px;
+      z-index: 1;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .status-pill.ok { background: var(--green-bg); color: var(--green); }
+    .status-pill.warn { background: var(--amber-bg); color: var(--amber); }
+    .status-pill.err { background: var(--red-bg); color: var(--red); }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--dark);
+      color: #fff;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-outline { background: #fff; color: var(--dark); border: 1.5px solid var(--line); }
+
+    .cam-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 4px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-ring {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .cam-circle {
+      width: 192px;
+      height: 192px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .cam-circle video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #camPreview { transform: scaleX(-1); }
+    .cam-placeholder { color: #94a3b8; font-size: 12px; text-align: center; padding: 14px; }
+    .cam-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .cam-actions.two { grid-template-columns: 1fr 1fr; }
+
+    .msg-box {
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .msg-box.show { display: block; }
+    .msg-box.err { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+    .msg-box.ok { background: var(--green-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .hidden { display: none !important; }
+    .done-detail { font-size: 13px; line-height: 1.65; margin: 10px 0 14px; }
+    .done-detail a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PRESENSI AFR GRUP</h1>
+    <p id="clockTxt">Memuat waktu...</p>
+  </header>
+
+  <main id="formView">
+    <!-- 1. IDENTITAS -->
+    <section class="card">
+      <h2 class="step-title"><span class="badge-num">1</span> Identitas &amp; Jenis Presensi</h2>
+      <label for="empSelect">Nama Karyawan</label>
+      <select id="empSelect"><option value="">Memuat daftar karyawan...</option></select>
+      <label for="pinInput">PIN Karyawan</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Anda" />
+      <label>Jenis Presensi</label>
+      <div class="jenis-grid">
+        <button type="button" class="jenis-btn" id="btnMasuk">🟢 Masuk</button>
+        <button type="button" class="jenis-btn" id="btnKeluar">🔴 Keluar</button>
+      </div>
+    </section>
+
+    <!-- 2. LOKASI GPS & MAPS -->
+    <section class="card">
+      <h2 class="step-title"><span class="badge-num">2</span> Lokasi GPS &amp; Peta</h2>
+      <div id="map"></div>
+      <div id="gpsStatus" class="status-pill">Lokasi belum diambil</div>
+      <button type="button" class="btn btn-outline" id="btnGps">📍 Ambil Lokasi GPS</button>
+      <div class="hint">Pastikan GPS &amp; Wi-Fi aktif. Jika ditolak, izinkan akses Lokasi di ikon gembok/setelan browser.</div>
+    </section>
+
+    <!-- 3. VIDEO NOTE BULAT -->
+    <section class="card">
+      <h2 class="step-title"><span class="badge-num">3</span> Video Note Wajah (3 Detik)</h2>
+      <div class="cam-wrap">
+        <svg class="cam-ring" viewBox="0 0 210 210">
+          <circle cx="105" cy="105" r="100" fill="none" stroke="#e2e8f0" stroke-width="6" />
+          <circle id="ringProgress" cx="105" cy="105" r="100" fill="none" stroke="#dc2626" stroke-width="6"
+                  stroke-linecap="round" stroke-dasharray="628.32" stroke-dashoffset="628.32" />
+        </svg>
+        <div class="cam-circle">
+          <div id="camPlaceholder" class="cam-placeholder">Tekan tombol di bawah untuk membuka kamera depan</div>
+          <video id="camPreview" class="hidden" autoplay playsinline muted></video>
+          <video id="vidPlayback" class="hidden" playsinline muted loop controls></video>
+        </div>
+      </div>
+      <div id="camStatus" class="hint" style="text-align:center; margin-bottom:10px;">Durasi otomatis 3 detik, tanpa suara.</div>
+      <div class="cam-actions" id="camActions">
+        <button type="button" class="btn btn-outline" id="btnOpenCam">📷 Aktifkan Kamera Depan</button>
+        <button type="button" class="btn btn-red hidden" id="btnRecord">⏺ Rekam Video (3 Detik)</button>
+        <button type="button" class="btn btn-outline hidden" id="btnRetake">🔄 Ulangi Rekaman</button>
+      </div>
+      <canvas id="workCanvas" width="320" height="320" class="hidden"></canvas>
+    </section>
+
+    <div id="alertBox" class="msg-box err"></div>
+
+    <button type="button" class="btn btn-green" id="btnSubmit" disabled>✅ Kirim Presensi</button>
+  </main>
+
+  <main id="doneView" class="hidden">
+    <section class="card" style="text-align:center;">
+      <div style="font-size:44px; margin-bottom:6px;">🎉</div>
+      <h2 style="margin:0 0 4px; font-size:18px;">Presensi Berhasil!</h2>
+      <div id="doneDetail" class="done-detail" style="text-align:left;"></div>
+      <button type="button" class="btn" id="btnReset">Absen Berikutnya</button>
+    </section>
+  </main>
+
+  <script>
+    // ======= GANTI BARIS INI DENGAN URL WEB APP (/exec) KAMU =======
+    const API_URL = "https://script.google.com/macros/s/AKfycbwAI3h-wn4CpLWVBsCsK-0cJJoA8MtzLr4CQBufkMtVbJWJlhBoDnDKz7qSM4hbfip_5g/exec";
+    // ================================================================
+
+    const REC_MS = 3000;
+    const RING_CIRC = 628.32;
+
+    let state = {
+      jenis: "",
+      lat: null, lng: null, acc: null,
+      maxAcc: 80,
+      office: null,
+      videoBlob: null,
+      videoMime: "video/mp4",
+      stream: null,
+      recorder: null,
+      playbackUrl: null,
+      drawTimer: null,
+      recTimer: null,
+      submitting: false
+    };
+
+    let map = null, officeDot = null, greenCircle = null, warnCircle = null, userDot = null, userAccCircle = null;
+
+    const $ = id => document.getElementById(id);
+
+    // Jam WIB berjalan
+    function updateClock() {
+      const now = new Date().toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        weekday: "long", day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+      $("clockTxt").textContent = now + " WIB";
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Init Peta Leaflet
+    function initMap(lat, lng, greenR, warnR) {
+      if (!map) {
+        map = L.map("map", { zoomControl: false, attributionControl: false }).setView([lat, lng], 18);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 20 }).addTo(map);
+      }
+      if (officeDot) map.removeLayer(officeDot);
+      if (greenCircle) map.removeLayer(greenCircle);
+      if (warnCircle) map.removeLayer(warnCircle);
+
+      if (warnR > 0) {
+        warnCircle = L.circle([lat, lng], { radius: warnR, color: "#d97706", dashArray: "5 5", weight: 1.5, fillOpacity: 0.05 }).addTo(map);
+      }
+      if (greenR > 0) {
+        greenCircle = L.circle([lat, lng], { radius: greenR, color: "#059669", weight: 2, fillOpacity: 0.14 }).addTo(map);
+      }
+      officeDot = L.circleMarker([lat, lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#0f172a", fillOpacity: 1 }).addTo(map);
+    }
+
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371000, rad = x => x * Math.PI / 180;
+      const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function showAlert(msg) {
+      const box = $("alertBox");
+      if (!msg) { box.className = "msg-box err"; box.textContent = ""; return; }
+      box.textContent = msg;
+      box.className = "msg-box err show";
+    }
+
+    function refreshSubmitBtn() {
+      const ok = !state.submitting
+        && $("empSelect").value
+        && $("pinInput").value.trim().length >= 4
+        && (state.jenis === "MASUK" || state.jenis === "KELUAR")
+        && state.lat !== null && state.lng !== null
+        && (state.acc === null || state.acc <= state.maxAcc)
+        && state.videoBlob !== null;
+      $("btnSubmit").disabled = !ok;
+    }
+
+    // Load daftar karyawan & koordinat kantor dari Apps Script
+    async function loadInitData() {
+      if (!API_URL || API_URL.includes("PASTE_URL")) {
+        showAlert("API_URL di index.html belum diisi URL Web App /exec.");
+        $("empSelect").innerHTML = '<option value="">API_URL belum diatur</option>';
+        return;
+      }
+      try {
+        const res = await fetch(API_URL + "?action=web_absen_init&t=" + Date.now());
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.message || "Gagal memuat data.");
+
+        state.maxAcc = json.maxAcc || 80;
+        const sel = $("empSelect");
+        sel.innerHTML = "";
+        if (!json.employees.length) {
+          sel.innerHTML = '<option value="">Tidak ada karyawan non-Telegram aktif</option>';
+        } else {
+          sel.innerHTML = '<option value="">-- Pilih Nama --</option>';
+          json.employees.forEach(emp => {
+            const opt = document.createElement("option");
+            opt.value = emp.id;
+            opt.textContent = emp.nama + " (" + emp.divisi + ")";
+            sel.appendChild(opt);
+          });
+        }
+
+        if (json.office && json.office.lat !== null && json.office.lng !== null) {
+          state.office = json.office;
+          initMap(json.office.lat, json.office.lng, json.office.greenRadius || 10, json.office.warnRadius || 30);
+        }
+      } catch (err) {
+        showAlert("Gagal terhubung ke server: " + err.message);
+        $("empSelect").innerHTML = '<option value="">Gagal memuat (muat ulang halaman)</option>';
+      }
+    }
+
+    // Pilih jenis presensi
+    $("btnMasuk").onclick = () => {
+      state.jenis = "MASUK";
+      $("btnMasuk").className = "jenis-btn active-masuk";
+      $("btnKeluar").className = "jenis-btn";
+      refreshSubmitBtn();
+    };
+    $("btnKeluar").onclick = () => {
+      state.jenis = "KELUAR";
+      $("btnKeluar").className = "jenis-btn active-keluar";
+      $("btnMasuk").className = "jenis-btn";
+      refreshSubmitBtn();
+    };
+    $("empSelect").onchange = refreshSubmitBtn;
+    $("pinInput").oninput = refreshSubmitBtn;
+
+    // Ambil lokasi GPS
+    $("btnGps").onclick = () => {
+      showAlert("");
+      if (!navigator.geolocation) {
+        showAlert("Browser ini tidak mendukung GPS.");
+        return;
+      }
+      const pill = $("gpsStatus");
+      pill.className = "status-pill";
+      pill.textContent = "Mencari sinyal GPS akurat...";
+      $("btnGps").disabled = true;
+
+      navigator.geolocation.getCurrentPosition(pos => {
+        $("btnGps").disabled = false;
+        const { latitude, longitude, accuracy } = pos.coords;
+        const acc = Math.round(accuracy || 0);
+        state.lat = latitude;
+        state.lng = longitude;
+        state.acc = acc;
+
+        if (!map) initMap(latitude, longitude, 0, 0);
+        if (userDot) map.removeLayer(userDot);
+        if (userAccCircle) map.removeLayer(userAccCircle);
+
+        userAccCircle = L.circle([latitude, longitude], { radius: Math.max(acc, 5), color: "#2563eb", weight: 1, fillOpacity: 0.12 }).addTo(map);
+        userDot = L.circleMarker([latitude, longitude], { radius: 7, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: 1 }).addTo(map);
+
+        if (state.office && state.office.lat !== null) {
+          const d = Math.round(haversine(state.office.lat, state.office.lng, latitude, longitude));
+          const bounds = L.latLngBounds([[state.office.lat, state.office.lng], [latitude, longitude]]);
+          map.fitBounds(bounds.pad(0.4), { maxZoom: 19 });
+
+          if (acc > state.maxAcc) {
+            pill.className = "status-pill err";
+            pill.textContent = "Akurasi rendah (±" + acc + " m, maks ±" + state.maxAcc + " m) — coba lagi";
+          } else if (d <= state.office.greenRadius) {
+            pill.className = "status-pill ok";
+            pill.textContent = "Dalam Area • " + d + " m (Akurasi ±" + acc + " m)";
+          } else if (d <= state.office.warnRadius) {
+            pill.className = "status-pill warn";
+            pill.textContent = "Toleransi Indoor • " + d + " m (Akurasi ±" + acc + " m)";
+          } else {
+            pill.className = "status-pill err";
+            pill.textContent = "Luar Area • " + d + " m (Akurasi ±" + acc + " m)";
+          }
+        } else {
+          map.setView([latitude, longitude], 18);
+          pill.className = acc > state.maxAcc ? "status-pill err" : "status-pill ok";
+          pill.textContent = "Lokasi didapat (Akurasi ±" + acc + " m)";
+        }
+        refreshSubmitBtn();
+      }, err => {
+        $("btnGps").disabled = false;
+        pill.className = "status-pill err";
+        pill.textContent = "Gagal ambil lokasi";
+        const msg = err.code === 1
+          ? "Izin lokasi ditolak. Aktifkan izin Lokasi untuk situs ini di setelan browser HP."
+          : "Sinyal GPS belum didapat. Nyalakan GPS & Wi-Fi lalu tekan ulang.";
+        showAlert(msg);
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    };
+
+    // Kamera depan & rekam video bulat 3 detik
+    function stopCameraStream() {
+      if (state.drawTimer) { clearInterval(state.drawTimer); state.drawTimer = null; }
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+    }
+
+    async function openCamera() {
+      showAlert("");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showAlert("Browser ini belum mendukung rekaman kamera live. Gunakan Chrome/Safari terbaru.");
+        return;
+      }
+      try {
+        stopCameraStream();
+        if (state.playbackUrl) { URL.revokeObjectURL(state.playbackUrl); state.playbackUrl = null; }
+        state.videoBlob = null;
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
+          audio: false
+        });
+        state.stream = stream;
+
+        const vid = $("camPreview");
+        vid.srcObject = stream;
+        await vid.play();
+
+        $("camPlaceholder").classList.add("hidden");
+        $("vidPlayback").classList.add("hidden");
+        vid.classList.remove("hidden");
+        $("btnOpenCam").classList.add("hidden");
+        $("btnRetake").classList.add("hidden");
+        $("btnRecord").classList.remove("hidden");
+        $("btnRecord").disabled = false;
+        $("ringProgress").style.strokeDashoffset = RING_CIRC;
+        $("camStatus").textContent = "Posisikan wajah di lingkaran, lalu tekan Rekam.";
+        refreshSubmitBtn();
+      } catch (err) {
+        showAlert("Izin kamera ditolak atau tidak tersedia. Pastikan tidak ada aplikasi lain yang memakai kamera.");
+      }
+    }
+
+    function pickMimeType() {
+      const list = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp8", "video/webm"];
+      for (const m of list) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return "";
+    }
+
+    function startRecording() {
+      showAlert("");
+      const vid = $("camPreview");
+      const canvas = $("workCanvas");
+      const ctx = canvas.getContext("2d");
+      const SIZE = canvas.width;
+
+      let recStream = state.stream;
+      const drawFrame = () => {
+        if (vid.readyState >= 2 && vid.videoWidth > 0) {
+          const vw = vid.videoWidth, vh = vid.videoHeight;
+          const side = Math.min(vw, vh);
+          const sx = (vw - side) / 2, sy = (vh - side) / 2;
+          ctx.save();
+          ctx.translate(SIZE, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(vid, sx, sy, side, side, 0, 0, SIZE, SIZE);
+          ctx.restore();
+        }
+      };
+
+      // Crop kotak 1:1 via canvas supaya mirip Video Note Telegram & ukurannya kecil
+      if (typeof canvas.captureStream === "function") {
+        drawFrame();
+        recStream = canvas.captureStream(20);
+        state.drawTimer = setInterval(drawFrame, 50);
+      }
+
+      const mime = pickMimeType();
+      let recorder;
+      try {
+        const opts = { videoBitsPerSecond: 400000 };
+        if (mime) opts.mimeType = mime;
+        recorder = new MediaRecorder(recStream, opts);
+      } catch (e) {
+        recorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+      }
+
+      const chunks = [];
+      state.recorder = recorder;
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stopCameraStream();
+        const usedMime = (recorder.mimeType || mime || "video/mp4").split(";")[0];
+        const blob = new Blob(chunks, { type: usedMime });
+        if (blob.size < 1000) {
+          showAlert("Rekaman terlalu pendek/kosong. Coba ulangi.");
+          openCamera();
+          return;
+        }
+        state.videoBlob = blob;
+        state.videoMime = usedMime;
+        state.playbackUrl = URL.createObjectURL(blob);
+
+        $("camPreview").classList.add("hidden");
+        const pb = $("vidPlayback");
+        pb.src = state.playbackUrl;
+        pb.classList.remove("hidden");
+        pb.play().catch(() => {});
+
+        $("btnRecord").classList.add("hidden");
+        $("btnRetake").classList.remove("hidden");
+        $("camStatus").textContent = "Video siap (" + Math.round(blob.size / 1024) + " KB). Cek hasil lalu kirim.";
+        refreshSubmitBtn();
+      };
+
+      $("btnRecord").disabled = true;
+      $("camStatus").textContent = "Merekam... tahan wajah menghadap kamera";
+      recorder.start(200);
+
+      const startTime = Date.now();
+      state.recTimer = setInterval(() => {
+        const pct = Math.min(1, (Date.now() - startTime) / REC_MS);
+        $("ringProgress").style.strokeDashoffset = String(RING_CIRC * (1 - pct));
+        if (pct >= 1) {
+          clearInterval(state.recTimer);
+          state.recTimer = null;
+          if (recorder.state !== "inactive") recorder.stop();
+        }
+      }, 50);
+    }
+
+    $("btnOpenCam").onclick = openCamera;
+    $("btnRecord").onclick = startRecording;
+    $("btnRetake").onclick = openCamera;
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onloadend = () => {
+          const s = String(r.result || "");
+          const i = s.indexOf(",");
+          resolve(i >= 0 ? s.slice(i + 1) : s);
+        };
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // Kirim presensi (pakai Content-Type text/plain agar bebas CORS preflight di Apps Script)
+    $("btnSubmit").onclick = async () => {
+      showAlert("");
+      state.submitting = true;
+      $("btnSubmit").disabled = true;
+      $("btnSubmit").textContent = "⏳ Mengunggah video & menyimpan...";
+
+      try {
+        const videoBase64 = await blobToBase64(state.videoBlob);
+        const payload = {
+          source: "WEB_ABSEN",
+          empId: $("empSelect").value,
+          pin: $("pinInput").value.trim(),
+          jenis: state.jenis,
+          lat: state.lat,
+          lng: state.lng,
+          acc: state.acc,
+          videoBase64: videoBase64,
+          videoMime: state.videoMime
+        };
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.message || "Gagal menyimpan presensi.");
+
+        $("doneDetail").innerHTML =
+          "<b>Nama:</b> " + escHtml(json.nama) + " (" + escHtml(json.empId) + ")<br>" +
+          "<b>Jenis:</b> " + escHtml(json.jenis) + "<br>" +
+          "<b>Waktu Server:</b> " + escHtml(json.waktuServer) + " WIB<br>" +
+          "<b>Jarak:</b> " + (json.jarak !== null ? (escHtml(json.jarak) + " m (" + escHtml(json.statusJarak) + ")") : "-") + "<br>" +
+          "<b>Peta:</b> <a href='" + escHtml(json.linkMaps) + "' target='_blank'>Buka Google Maps</a><br>" +
+          "<b>Arsip Video:</b> <a href='" + escHtml(json.linkVideo) + "' target='_blank'>Buka di Telegram</a>";
+
+        $("formView").classList.add("hidden");
+        $("doneView").classList.remove("hidden");
+      } catch (err) {
+        showAlert(err.message);
+        state.submitting = false;
+        $("btnSubmit").textContent = "✅ Kirim Presensi";
+        refreshSubmitBtn();
+      }
+    };
+
+    // Reset form
+    $("btnReset").onclick = () => {
+      stopCameraStream();
+      if (state.playbackUrl) { URL.revokeObjectURL(state.playbackUrl); state.playbackUrl = null; }
+      state.jenis = "";
+      state.videoBlob = null;
+      state.submitting = false;
+      $("pinInput").value = "";
+      $("btnMasuk").className = "jenis-btn";
+      $("btnKeluar").className = "jenis-btn";
+      $("camPreview").classList.add("hidden");
+      $("vidPlayback").classList.add("hidden");
+      $("camPlaceholder").classList.remove("hidden");
+      $("btnOpenCam").classList.remove("hidden");
+      $("btnRecord").classList.add("hidden");
+      $("btnRetake").classList.add("hidden");
+      $("ringProgress").style.strokeDashoffset = RING_CIRC;
+      $("camStatus").textContent = "Durasi otomatis 3 detik, tanpa suara.";
+      $("btnSubmit").textContent = "✅ Kirim Presensi";
+      showAlert("");
+      $("doneView").classList.add("hidden");
+      $("formView").classList.remove("hidden");
+      refreshSubmitBtn();
+      if (map) setTimeout(() => map.invalidateSize(), 150);
+    };
+
+    window.addEventListener("beforeunload", stopCameraStream);
+    loadInitData();
+  </script>
+</body>
+</html>
