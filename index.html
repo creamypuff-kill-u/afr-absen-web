@@ -20,6 +20,9 @@
       --amber: #d97706;
       --amber-bg: #fffbeb;
       --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -69,19 +72,23 @@
     }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
     label:first-of-type { margin-top: 0; }
-    select, input[type="password"] {
+    select, input[type="password"], input[type="date"], textarea {
       width: 100%;
       padding: 11px 12px;
       font-size: 15px;
+      font-family: inherit;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #fff;
       color: var(--dark);
     }
-    select:focus, input:focus { outline: 2px solid #94a3b8; border-color: transparent; }
+    textarea { resize: vertical; min-height: 76px; font-size: 14px; line-height: 1.45; }
+    select:focus, input:focus, textarea:focus { outline: 2px solid #94a3b8; border-color: transparent; }
+
     .jenis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .jenis-grid-sub { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
     .jenis-btn {
-      padding: 12px 8px;
+      padding: 12px 6px;
       border-radius: 10px;
       border: 2px solid var(--line);
       background: #fff;
@@ -90,8 +97,43 @@
       color: var(--dark);
       cursor: pointer;
     }
+    .jenis-grid-sub .jenis-btn { font-size: 13px; padding: 11px 4px; }
     .jenis-btn.active-masuk { border-color: var(--green); background: var(--green-bg); color: var(--green); }
     .jenis-btn.active-keluar { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+    .jenis-btn.active-izin { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
+    .jenis-btn.active-sakit { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+    .jenis-btn.active-cuti { border-color: var(--purple); background: var(--purple-bg); color: var(--purple); }
+
+    .date-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .date-grid label { margin-top: 0; }
+    .file-input {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 13px;
+      color: var(--dark);
+    }
+    .photo-preview-wrap { margin-top: 8px; text-align: center; }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      display: block;
+      margin: 0 auto 6px;
+    }
+    .info-note {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+    }
 
     #map {
       height: 175px;
@@ -130,7 +172,11 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-green { background: var(--green); }
     .btn-red { background: var(--red); }
+    .btn-blue { background: var(--blue); }
+    .btn-amber { background: var(--amber); }
+    .btn-purple { background: var(--purple); }
     .btn-outline { background: #fff; color: var(--dark); border: 1.5px solid var(--line); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
 
     .cam-wrap {
       position: relative;
@@ -141,12 +187,7 @@
       align-items: center;
       justify-content: center;
     }
-    .cam-ring {
-      position: absolute;
-      inset: 0;
-      transform: rotate(-90deg);
-      pointer-events: none;
-    }
+    .cam-ring { position: absolute; inset: 0; transform: rotate(-90deg); pointer-events: none; }
     .cam-circle {
       width: 192px;
       height: 192px;
@@ -158,15 +199,10 @@
       justify-content: center;
       position: relative;
     }
-    .cam-circle video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .cam-circle video { width: 100%; height: 100%; object-fit: cover; }
     #camPreview { transform: scaleX(-1); }
     .cam-placeholder { color: #94a3b8; font-size: 12px; text-align: center; padding: 14px; }
     .cam-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    .cam-actions.two { grid-template-columns: 1fr 1fr; }
 
     .msg-box {
       padding: 11px 12px;
@@ -177,7 +213,6 @@
     }
     .msg-box.show { display: block; }
     .msg-box.err { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
-    .msg-box.ok { background: var(--green-bg); color: #065f46; border: 1px solid #a7f3d0; }
     .hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
     .hidden { display: none !important; }
     .done-detail { font-size: 13px; line-height: 1.65; margin: 10px 0 14px; }
@@ -198,15 +233,20 @@
       <select id="empSelect"><option value="">Memuat daftar karyawan...</option></select>
       <label for="pinInput">PIN Karyawan</label>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Anda" />
-      <label>Jenis Presensi</label>
+      <label>Jenis Presensi / Pengajuan</label>
       <div class="jenis-grid">
         <button type="button" class="jenis-btn" id="btnMasuk">🟢 Masuk</button>
         <button type="button" class="jenis-btn" id="btnKeluar">🔴 Keluar</button>
       </div>
+      <div class="jenis-grid-sub">
+        <button type="button" class="jenis-btn" id="btnIzin">📝 Izin</button>
+        <button type="button" class="jenis-btn" id="btnSakit">🤒 Sakit</button>
+        <button type="button" class="jenis-btn" id="btnCuti">🏖️ Cuti</button>
+      </div>
     </section>
 
-    <!-- 2. LOKASI GPS & MAPS -->
-    <section class="card">
+    <!-- 2A. LOKASI GPS & MAPS (MASUK/KELUAR) -->
+    <section class="card" id="gpsCard">
       <h2 class="step-title"><span class="badge-num">2</span> Lokasi GPS &amp; Peta</h2>
       <div id="map"></div>
       <div id="gpsStatus" class="status-pill">Lokasi belum diambil</div>
@@ -214,8 +254,8 @@
       <div class="hint">Pastikan GPS &amp; Wi-Fi aktif. Jika ditolak, izinkan akses Lokasi di ikon gembok/setelan browser.</div>
     </section>
 
-    <!-- 3. VIDEO NOTE BULAT -->
-    <section class="card">
+    <!-- 3A. VIDEO NOTE BULAT (MASUK/KELUAR) -->
+    <section class="card" id="camCard">
       <h2 class="step-title"><span class="badge-num">3</span> Video Note Wajah (3 Detik)</h2>
       <div class="cam-wrap">
         <svg class="cam-ring" viewBox="0 0 210 210">
@@ -230,12 +270,43 @@
         </div>
       </div>
       <div id="camStatus" class="hint" style="text-align:center; margin-bottom:10px;">Durasi otomatis 3 detik, tanpa suara.</div>
-      <div class="cam-actions" id="camActions">
+      <div class="cam-actions">
         <button type="button" class="btn btn-outline" id="btnOpenCam">📷 Aktifkan Kamera Depan</button>
         <button type="button" class="btn btn-red hidden" id="btnRecord">⏺ Rekam Video (3 Detik)</button>
         <button type="button" class="btn btn-outline hidden" id="btnRetake">🔄 Ulangi Rekaman</button>
       </div>
       <canvas id="workCanvas" width="320" height="320" class="hidden"></canvas>
+    </section>
+
+    <!-- 2B. FORM IZIN / SAKIT / CUTI -->
+    <section class="card hidden" id="izinCard">
+      <h2 class="step-title"><span class="badge-num">2</span> Detail Pengajuan <span id="izinTitleTipe">Izin</span></h2>
+      <div class="date-grid">
+        <div>
+          <label for="tglMulai">Tanggal Mulai</label>
+          <input id="tglMulai" type="date" />
+        </div>
+        <div>
+          <label for="tglSelesai">Tanggal Selesai</label>
+          <input id="tglSelesai" type="date" />
+        </div>
+      </div>
+      <div id="durasiHint" class="hint">Hari libur/off otomatis dilewati saat disimpan.</div>
+
+      <label for="alasanInput">Alasan</label>
+      <textarea id="alasanInput" maxlength="300" placeholder="Tuliskan alasan singkat (minimal 3 karakter)..."></textarea>
+
+      <label id="buktiLabel" for="buktiInput">Foto Bukti Pendukung (Opsional)</label>
+      <input id="buktiInput" class="file-input" type="file" accept="image/*" />
+      <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+        <img id="photoPreviewImg" class="photo-preview" alt="Pratinjau bukti" />
+        <div id="photoInfo" class="hint" style="margin:0 0 6px;"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnClearPhoto">Hapus Foto</button>
+      </div>
+
+      <div class="info-note">
+        Status awal pengajuan: <b>Menunggu</b>. Data baru masuk hitungan rekap setelah disetujui oleh HR.
+      </div>
     </section>
 
     <div id="alertBox" class="msg-box err"></div>
@@ -245,20 +316,27 @@
 
   <main id="doneView" class="hidden">
     <section class="card" style="text-align:center;">
-      <div style="font-size:44px; margin-bottom:6px;">🎉</div>
-      <h2 style="margin:0 0 4px; font-size:18px;">Presensi Berhasil!</h2>
+      <div id="doneIcon" style="font-size:44px; margin-bottom:6px;">🎉</div>
+      <h2 id="doneHeading" style="margin:0 0 4px; font-size:18px;">Presensi Berhasil!</h2>
       <div id="doneDetail" class="done-detail" style="text-align:left;"></div>
-      <button type="button" class="btn" id="btnReset">Absen Berikutnya</button>
+      <button type="button" class="btn" id="btnReset">Kembali ke Form</button>
     </section>
   </main>
 
   <script>
     // ======= GANTI BARIS INI DENGAN URL WEB APP (/exec) KAMU =======
-    const API_URL = "https://script.google.com/macros/s/AKfycbwAI3h-wn4CpLWVBsCsK-0cJJoA8MtzLr4CQBufkMtVbJWJlhBoDnDKz7qSM4hbfip_5g/exec";
+    const API_URL = "PASTE_URL_WEB_APP_EXEC_DI_SINI";
     // ================================================================
 
     const REC_MS = 3000;
     const RING_CIRC = 628.32;
+    const JENIS_BTNS = {
+      MASUK: { id: "btnMasuk", active: "active-masuk" },
+      KELUAR: { id: "btnKeluar", active: "active-keluar" },
+      IZIN: { id: "btnIzin", active: "active-izin" },
+      SAKIT: { id: "btnSakit", active: "active-sakit" },
+      CUTI: { id: "btnCuti", active: "active-cuti" }
+    };
 
     let state = {
       jenis: "",
@@ -267,6 +345,8 @@
       office: null,
       videoBlob: null,
       videoMime: "video/mp4",
+      photoBase64: "",
+      photoMime: "image/jpeg",
       stream: null,
       recorder: null,
       playbackUrl: null,
@@ -276,8 +356,40 @@
     };
 
     let map = null, officeDot = null, greenCircle = null, warnCircle = null, userDot = null, userAccCircle = null;
-
     const $ = id => document.getElementById(id);
+
+    function todayWib() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    }
+
+    function isIzinMode() {
+      return state.jenis === "IZIN" || state.jenis === "SAKIT" || state.jenis === "CUTI";
+    }
+
+    function initDefaultDates() {
+      const t = todayWib();
+      $("tglMulai").value = t;
+      $("tglSelesai").value = t;
+      $("tglSelesai").min = t;
+      updateDurasiHint();
+    }
+
+    function updateDurasiHint() {
+      const s = $("tglMulai").value;
+      const e = $("tglSelesai").value;
+      if (!s || !e || e < s) {
+        $("durasiHint").textContent = "Pilih rentang tanggal yang valid (maksimal 30 hari).";
+        return;
+      }
+      const d1 = new Date(s + "T00:00:00Z");
+      const d2 = new Date(e + "T00:00:00Z");
+      const days = Math.round((d2 - d1) / 86400000) + 1;
+      if (days > 30) {
+        $("durasiHint").textContent = "⚠️ Maksimal pengajuan 30 hari sekaligus (" + days + " hari dipilih).";
+      } else {
+        $("durasiHint").textContent = "Rentang " + days + " hari kalender. Hari libur/off otomatis dilewati saat disimpan.";
+      }
+    }
 
     // Jam WIB berjalan
     function updateClock() {
@@ -290,6 +402,7 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+    initDefaultDates();
 
     // Init Peta Leaflet
     function initMap(lat, lng, greenR, warnR) {
@@ -324,15 +437,70 @@
       box.className = "msg-box err show";
     }
 
+    function updateSubmitAppearance() {
+      const btn = $("btnSubmit");
+      if (state.jenis === "IZIN") {
+        btn.className = "btn btn-blue";
+        btn.textContent = "📨 Kirim Pengajuan Izin";
+      } else if (state.jenis === "SAKIT") {
+        btn.className = "btn btn-amber";
+        btn.textContent = "📨 Kirim Pengajuan Sakit";
+      } else if (state.jenis === "CUTI") {
+        btn.className = "btn btn-purple";
+        btn.textContent = "📨 Kirim Pengajuan Cuti";
+      } else {
+        btn.className = "btn btn-green";
+        btn.textContent = "✅ Kirim Presensi";
+      }
+    }
+
     function refreshSubmitBtn() {
-      const ok = !state.submitting
-        && $("empSelect").value
-        && $("pinInput").value.trim().length >= 4
-        && (state.jenis === "MASUK" || state.jenis === "KELUAR")
-        && state.lat !== null && state.lng !== null
-        && (state.acc === null || state.acc <= state.maxAcc)
-        && state.videoBlob !== null;
-      $("btnSubmit").disabled = !ok;
+      const authOk = Boolean($("empSelect").value && $("pinInput").value.trim().length >= 4);
+      let formOk = false;
+
+      if (isIzinMode()) {
+        const s = $("tglMulai").value;
+        const e = $("tglSelesai").value;
+        const days = (s && e && e >= s) ? Math.round((new Date(e + "T00:00:00Z") - new Date(s + "T00:00:00Z")) / 86400000) + 1 : 0;
+        formOk = Boolean(s && e && days >= 1 && days <= 30 && $("alasanInput").value.trim().length >= 3);
+      } else {
+        formOk = (state.jenis === "MASUK" || state.jenis === "KELUAR")
+          && state.lat !== null && state.lng !== null
+          && (state.acc === null || state.acc <= state.maxAcc)
+          && state.videoBlob !== null;
+      }
+
+      $("btnSubmit").disabled = state.submitting || !authOk || !formOk;
+    }
+
+    function selectJenis(jenis) {
+      showAlert("");
+      state.jenis = jenis;
+      Object.keys(JENIS_BTNS).forEach(k => {
+        const cfg = JENIS_BTNS[k];
+        $(cfg.id).className = (k === jenis) ? ("jenis-btn " + cfg.active) : "jenis-btn";
+      });
+
+      if (isIzinMode()) {
+        stopCameraStream();
+        $("gpsCard").classList.add("hidden");
+        $("camCard").classList.add("hidden");
+        $("izinCard").classList.remove("hidden");
+
+        const label = jenis === "SAKIT" ? "Sakit" : (jenis === "CUTI" ? "Cuti" : "Izin");
+        $("izinTitleTipe").textContent = label;
+        $("buktiLabel").textContent = jenis === "SAKIT"
+          ? "Foto Surat Dokter / Bukti (Opsional)"
+          : "Foto Bukti Pendukung (Opsional)";
+      } else {
+        $("izinCard").classList.add("hidden");
+        $("gpsCard").classList.remove("hidden");
+        $("camCard").classList.remove("hidden");
+        if (map) setTimeout(() => map.invalidateSize(), 120);
+      }
+
+      updateSubmitAppearance();
+      refreshSubmitBtn();
     }
 
     // Load daftar karyawan & koordinat kantor dari Apps Script
@@ -372,21 +540,91 @@
       }
     }
 
-    // Pilih jenis presensi
-    $("btnMasuk").onclick = () => {
-      state.jenis = "MASUK";
-      $("btnMasuk").className = "jenis-btn active-masuk";
-      $("btnKeluar").className = "jenis-btn";
-      refreshSubmitBtn();
-    };
-    $("btnKeluar").onclick = () => {
-      state.jenis = "KELUAR";
-      $("btnKeluar").className = "jenis-btn active-keluar";
-      $("btnMasuk").className = "jenis-btn";
-      refreshSubmitBtn();
-    };
+    // Event tombol jenis presensi & pengajuan
+    Object.keys(JENIS_BTNS).forEach(k => {
+      $(JENIS_BTNS[k].id).onclick = () => selectJenis(k);
+    });
     $("empSelect").onchange = refreshSubmitBtn;
     $("pinInput").oninput = refreshSubmitBtn;
+    $("alasanInput").oninput = refreshSubmitBtn;
+    $("tglMulai").onchange = () => {
+      const s = $("tglMulai").value;
+      if (s) {
+        $("tglSelesai").min = s;
+        if (!$("tglSelesai").value || $("tglSelesai").value < s) {
+          $("tglSelesai").value = s;
+        }
+      }
+      updateDurasiHint();
+      refreshSubmitBtn();
+    };
+    $("tglSelesai").onchange = () => {
+      updateDurasiHint();
+      refreshSubmitBtn();
+    };
+
+    // Kompres foto bukti agar ringan dikirim ke Apps Script
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file foto."));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("File yang dipilih bukan gambar valid."));
+          img.onload = () => {
+            const MAX_DIM = 1280;
+            let w = img.width, h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              const scale = MAX_DIM / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL("image/jpeg", 0.8);
+            const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+            resolve({
+              base64: b64,
+              mime: "image/jpeg",
+              dataUrl: dataUrl,
+              sizeKB: Math.round((b64.length * 0.75) / 1024)
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function clearPhoto() {
+      state.photoBase64 = "";
+      state.photoMime = "image/jpeg";
+      $("buktiInput").value = "";
+      $("photoPreviewImg").src = "";
+      $("photoInfo").textContent = "";
+      $("photoPreviewWrap").classList.add("hidden");
+    }
+
+    $("buktiInput").onchange = async e => {
+      showAlert("");
+      const file = e.target.files && e.target.files[0];
+      if (!file) { clearPhoto(); return; }
+      try {
+        const res = await compressImage(file);
+        state.photoBase64 = res.base64;
+        state.photoMime = res.mime;
+        $("photoPreviewImg").src = res.dataUrl;
+        $("photoInfo").textContent = "Foto siap diunggah (" + res.sizeKB + " KB)";
+        $("photoPreviewWrap").classList.remove("hidden");
+      } catch (err) {
+        clearPhoto();
+        showAlert(err.message);
+      }
+    };
+    $("btnClearPhoto").onclick = clearPhoto;
 
     // Ambil lokasi GPS
     $("btnGps").onclick = () => {
@@ -422,7 +660,7 @@
 
           if (acc > state.maxAcc) {
             pill.className = "status-pill err";
-            pill.textContent = "Akurasi rendah (±" + acc + " m, maks ±" + state.maxAcc + " m) — coba lagi";
+            pill.textContent = "Akurasi rendah (±" + acc + " m, maks ±" + state.maxAcc + " m) - coba lagi";
           } else if (d <= state.office.greenRadius) {
             pill.className = "status-pill ok";
             pill.textContent = "Dalam Area • " + d + " m (Akurasi ±" + acc + " m)";
@@ -453,6 +691,7 @@
     // Kamera depan & rekam video bulat 3 detik
     function stopCameraStream() {
       if (state.drawTimer) { clearInterval(state.drawTimer); state.drawTimer = null; }
+      if (state.recTimer) { clearInterval(state.recTimer); state.recTimer = null; }
       if (state.stream) {
         state.stream.getTracks().forEach(t => t.stop());
         state.stream = null;
@@ -524,7 +763,6 @@
         }
       };
 
-      // Crop kotak 1:1 via canvas supaya mirip Video Note Telegram & ukurannya kecil
       if (typeof canvas.captureStream === "function") {
         drawFrame();
         recStream = canvas.captureStream(20);
@@ -608,26 +846,42 @@
       }[c]));
     }
 
-    // Kirim presensi (pakai Content-Type text/plain agar bebas CORS preflight di Apps Script)
+    // Kirim Presensi atau Pengajuan Izin/Sakit/Cuti
     $("btnSubmit").onclick = async () => {
       showAlert("");
       state.submitting = true;
       $("btnSubmit").disabled = true;
-      $("btnSubmit").textContent = "⏳ Mengunggah video & menyimpan...";
 
       try {
-        const videoBase64 = await blobToBase64(state.videoBlob);
-        const payload = {
-          source: "WEB_ABSEN",
-          empId: $("empSelect").value,
-          pin: $("pinInput").value.trim(),
-          jenis: state.jenis,
-          lat: state.lat,
-          lng: state.lng,
-          acc: state.acc,
-          videoBase64: videoBase64,
-          videoMime: state.videoMime
-        };
+        let payload;
+        if (isIzinMode()) {
+          $("btnSubmit").textContent = "⏳ Mengirim pengajuan...";
+          payload = {
+            source: "WEB_ABSEN",
+            empId: $("empSelect").value,
+            pin: $("pinInput").value.trim(),
+            jenis: state.jenis,
+            tglMulai: $("tglMulai").value,
+            tglSelesai: $("tglSelesai").value,
+            alasan: $("alasanInput").value.trim(),
+            photoBase64: state.photoBase64,
+            photoMime: state.photoMime
+          };
+        } else {
+          $("btnSubmit").textContent = "⏳ Mengunggah video & menyimpan...";
+          const videoBase64 = await blobToBase64(state.videoBlob);
+          payload = {
+            source: "WEB_ABSEN",
+            empId: $("empSelect").value,
+            pin: $("pinInput").value.trim(),
+            jenis: state.jenis,
+            lat: state.lat,
+            lng: state.lng,
+            acc: state.acc,
+            videoBase64: videoBase64,
+            videoMime: state.videoMime
+          };
+        }
 
         const res = await fetch(API_URL, {
           method: "POST",
@@ -635,22 +889,42 @@
           body: JSON.stringify(payload)
         });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.message || "Gagal menyimpan presensi.");
+        if (!json.ok) throw new Error(json.message || "Gagal mengirim data.");
 
-        $("doneDetail").innerHTML =
-          "<b>Nama:</b> " + escHtml(json.nama) + " (" + escHtml(json.empId) + ")<br>" +
-          "<b>Jenis:</b> " + escHtml(json.jenis) + "<br>" +
-          "<b>Waktu Server:</b> " + escHtml(json.waktuServer) + " WIB<br>" +
-          "<b>Jarak:</b> " + (json.jarak !== null ? (escHtml(json.jarak) + " m (" + escHtml(json.statusJarak) + ")") : "-") + "<br>" +
-          "<b>Peta:</b> <a href='" + escHtml(json.linkMaps) + "' target='_blank'>Buka Google Maps</a><br>" +
-          "<b>Arsip Video:</b> <a href='" + escHtml(json.linkVideo) + "' target='_blank'>Buka di Telegram</a>";
+        if (json.mode === "IZIN") {
+          $("doneIcon").textContent = "📨";
+          $("doneHeading").textContent = "Pengajuan Terkirim!";
+          const skipTxt = json.skipped > 0 ? "<br><b>Catatan:</b> " + escHtml(json.skipped) + " hari libur/off dilewati" : "";
+          const buktiTxt = json.buktiUrl ? "<br><b>Bukti:</b> <a href='" + escHtml(json.buktiUrl) + "' target='_blank'>Buka di Telegram</a>" : "";
+          const hrTxt = json.hrSent > 0
+            ? "Notifikasi approval sudah dikirim ke HR."
+            : "ID Telegram HR belum diatur; HR dapat cek tab 'Izin dan Koreksi'.";
+
+          $("doneDetail").innerHTML =
+            "<b>ID Pengajuan:</b> " + escHtml(json.reqId) + "<br>" +
+            "<b>Nama:</b> " + escHtml(json.nama) + " (" + escHtml(json.empId) + ")<br>" +
+            "<b>Jenis:</b> " + escHtml(json.jenis) + "<br>" +
+            "<b>Tanggal:</b> " + escHtml(json.tglText) + skipTxt + "<br>" +
+            "<b>Status:</b> Menunggu persetujuan HR" + buktiTxt + "<br><br>" +
+            "<span style='color:#475569;'>" + escHtml(hrTxt) + "</span>";
+        } else {
+          $("doneIcon").textContent = "🎉";
+          $("doneHeading").textContent = "Presensi Berhasil!";
+          $("doneDetail").innerHTML =
+            "<b>Nama:</b> " + escHtml(json.nama) + " (" + escHtml(json.empId) + ")<br>" +
+            "<b>Jenis:</b> " + escHtml(json.jenis) + "<br>" +
+            "<b>Waktu Server:</b> " + escHtml(json.waktuServer) + " WIB<br>" +
+            "<b>Jarak:</b> " + (json.jarak !== null ? (escHtml(json.jarak) + " m (" + escHtml(json.statusJarak) + ")") : "-") + "<br>" +
+            "<b>Peta:</b> <a href='" + escHtml(json.linkMaps) + "' target='_blank'>Buka Google Maps</a><br>" +
+            "<b>Arsip Video:</b> <a href='" + escHtml(json.linkVideo) + "' target='_blank'>Buka di Telegram</a>";
+        }
 
         $("formView").classList.add("hidden");
         $("doneView").classList.remove("hidden");
       } catch (err) {
         showAlert(err.message);
         state.submitting = false;
-        $("btnSubmit").textContent = "✅ Kirim Presensi";
+        updateSubmitAppearance();
         refreshSubmitBtn();
       }
     };
@@ -663,8 +937,13 @@
       state.videoBlob = null;
       state.submitting = false;
       $("pinInput").value = "";
-      $("btnMasuk").className = "jenis-btn";
-      $("btnKeluar").className = "jenis-btn";
+      $("alasanInput").value = "";
+      clearPhoto();
+      initDefaultDates();
+      Object.keys(JENIS_BTNS).forEach(k => $(JENIS_BTNS[k].id).className = "jenis-btn");
+      $("izinCard").classList.add("hidden");
+      $("gpsCard").classList.remove("hidden");
+      $("camCard").classList.remove("hidden");
       $("camPreview").classList.add("hidden");
       $("vidPlayback").classList.add("hidden");
       $("camPlaceholder").classList.remove("hidden");
@@ -673,7 +952,7 @@
       $("btnRetake").classList.add("hidden");
       $("ringProgress").style.strokeDashoffset = RING_CIRC;
       $("camStatus").textContent = "Durasi otomatis 3 detik, tanpa suara.";
-      $("btnSubmit").textContent = "✅ Kirim Presensi";
+      updateSubmitAppearance();
       showAlert("");
       $("doneView").classList.add("hidden");
       $("formView").classList.remove("hidden");
